@@ -8,7 +8,10 @@ substitutions:
   _REGION: us-east1
   _REPO: capacitador
   _SERVICE: capacitador-gemeseg
-  _SQL_INSTANCE: capacitaciongemeseg:us-east1:capacitador-db # PROYECTO:REGION:INSTANCIA
+  # La base vive como base "capacitador" (usuario "capacitador", maximo 8 conexiones) dentro
+  # del servidor de Mejora Gemeseg, para no pagar un servidor solo para el Capacitador.
+  # La cuenta de servicio de este proyecto tiene roles/cloudsql.client en mejora-gemeseg.
+  _SQL_INSTANCE: mejora-gemeseg:us-central1:gemeseg-db # PROYECTO:REGION:INSTANCIA
   # Config pública de Firebase (consola > Configuración del proyecto > Tus apps). Los valores
   # reales se definen como sustituciones del activador, no en el repositorio.
   _FIREBASE_API_KEY: ""
@@ -71,7 +74,9 @@ steps:
       - --platform=managed
       - --cpu-boost
       - --allow-unauthenticated
-      - --add-cloudsql-instances=${_SQL_INSTANCE}
+      - --set-cloudsql-instances=${_SQL_INSTANCE}
+      # 2 instancias x 3 conexiones (src/lib/prisma.ts) caben en el limite de 8 del usuario.
+      - --max-instances=2
       - --set-secrets=DATABASE_URL=DATABASE_URL:latest
 
 images:

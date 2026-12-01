@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — La base de datos se muda al servidor de Mejora Gemeseg
+- El servidor propio `capacitador-db` costaba ~9 USD/mes casi sin uso. La base pasa a ser la base `capacitador` dentro de `gemeseg-db` (proyecto `mejora-gemeseg`), con usuario propio `capacitador` limitado a 8 conexiones y sin acceso a los datos de Mejora. Datos copiados y verificados tabla por tabla (21 tablas, mismas filas).
+- `cloudbuild.yaml`: `_SQL_INSTANCE` apunta a `gemeseg-db`, `--set-cloudsql-instances` (quita la conexión al servidor viejo) y `--max-instances=2`. `src/lib/prisma.ts`: máximo 3 conexiones por instancia.
+- `capacitador-db` queda apagado (no borrado) unas dos semanas como respaldo; después se borra guardando una copia.
+
 ## 2026-10-19 — Solo 3 cursos de ejemplo, con lecciones de varios tipos
 - `scripts/seed-ejemplos.mjs` deja **3 cursos de ejemplo**: Prevención de riesgos y extintores (fichas, video, enlace, exámenes), Primeros auxilios básicos (video, imagen, archivo, enlace; curso libre) y Plan de emergencia y evacuación (mixto: sesiones en vivo, y ahora también video, enlace y fichas). Se quitan Inducción, Uso proporcional de la fuerza, Atención al cliente y el borrador de Control de accesos.
 - La descripción del curso mixto ya no dice que la asistencia cuenta para completar el curso (es formativa).

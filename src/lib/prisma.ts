@@ -12,7 +12,9 @@ export function getPrisma(): PrismaClient {
   if (!connectionString) {
     throw new Error("DATABASE_URL no está definida");
   }
-  const client = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  // Maximo 3 conexiones por instancia: la base comparte servidor con Mejora Gemeseg
+  // (db-f1-micro, ~25 conexiones en total) y su usuario tiene un limite de 8.
+  const client = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 3 }) });
   globalForPrisma.prisma = client;
   return client;
 }

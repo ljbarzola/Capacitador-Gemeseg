@@ -32,6 +32,14 @@ gcloud artifacts repositories create capacitador \
 
 ## 3. Cloud SQL (PostgreSQL)
 
+> **Hoy (desde 2026-12-01)** la base NO tiene servidor propio: es la base `capacitador` dentro del servidor de Mejora Gemeseg (`mejora-gemeseg:us-central1:gemeseg-db`, `db-f1-micro`), con su propio usuario `capacitador` (sin acceso a la base de Mejora, `CONNECTION LIMIT 8`). La cuenta de servicio de Compute de este proyecto tiene `roles/cloudsql.client` en `mejora-gemeseg`. Conexión:
+>
+> ```
+> postgresql://capacitador:<PASSWORD>@localhost/capacitador?host=/cloudsql/mejora-gemeseg:us-central1:gemeseg-db
+> ```
+>
+> Se mudó porque un servidor propio costaba ~9 USD/mes con casi cero uso. Si el Capacitador crece (muchos alumnos a la vez), volver a darle servidor propio con los pasos de abajo. Lo que sigue es cómo se creó el servidor propio original.
+
 ```bash
 gcloud sql instances create capacitador-db \
   --database-version=POSTGRES_16 --edition=ENTERPRISE --tier=db-f1-micro \
@@ -86,7 +94,7 @@ La cuenta de Cloud Build (`<PROJECT_NUMBER>@cloudbuild.gserviceaccount.com`) nec
 
 1. Consola → **Cloud Build → Activadores → Conectar repositorio** → GitHub → `ljbarzola/Capacitador-Gemeseg`.
 2. Crear un activador con evento *Push a una rama*, rama `^main$`, archivo de configuración `cloudbuild.yaml`.
-3. Definir la sustitución `_SQL_INSTANCE` = `<PROJECT_ID>:us-east1:capacitador-db`.
+3. La sustitución `_SQL_INSTANCE` está fija en `cloudbuild.yaml` (hoy `mejora-gemeseg:us-central1:gemeseg-db`); el activador solo define las de Firebase.
 
 ## 8. Dominio `capacitacion.gemeseg.com` (opcional, se hace al final)
 
